@@ -1,58 +1,50 @@
 package com.example.Custmore.controller;
 
+import com.example.Custmore.dto.ClientRequest;
 import com.example.Custmore.entity.Client;
 import com.example.Custmore.service.ClientService;
-import org.springframework.beans.factory.annotation.Autowired;
+import lombok.RequiredArgsConstructor;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
+
 import java.util.List;
 
 @RestController
 @RequestMapping("/api/clients")
+@RequiredArgsConstructor
 public class ClientController {
 
-    @Autowired
-    private ClientService clientService;
+    private final ClientService clientService;
 
-    @PostMapping
-    public Client createClient(@RequestBody Client client) {
-        return clientService.saveClient(client);
+    @GetMapping
+    public List<Client> getAll() {
+        return clientService.getAll();
+    }
+
+    @GetMapping("/active")
+    public List<Client> getActive() {
+        return clientService.getActive();
     }
 
     @GetMapping("/{id}")
-    public ResponseEntity<Client> getClientById(@PathVariable Long id) {
-        return clientService.getClientById(id)
-                .map(ResponseEntity::ok)
-                .orElse(ResponseEntity.notFound().build());
+    public Client getById(@PathVariable Long id) {
+        return clientService.getById(id);
     }
 
-    @GetMapping
-    public List<Client> getAllClients() {
-        return clientService.getAllClients();
+    @PostMapping
+    public ResponseEntity<Client> create(@RequestBody ClientRequest request) {
+        return ResponseEntity.status(HttpStatus.CREATED).body(clientService.create(request));
     }
 
     @PutMapping("/{id}")
-    public ResponseEntity<Client> updateClient(@PathVariable Long id, @RequestBody Client clientDetails) {
-        return clientService.getClientById(id)
-                .map(client -> {
-                    // Add fields to update here
-                    client.setCompanyName(clientDetails.getCompanyName());
-                    client.setContactEmail(clientDetails.getContactEmail());
-                    client.setContactPhone(clientDetails.getContactPhone());
-                    client.setStatus(clientDetails.getStatus());
-                    client.setBrandingTheme(clientDetails.getBrandingTheme());
-                    return ResponseEntity.ok(clientService.saveClient(client));
-                })
-                .orElse(ResponseEntity.notFound().build());
+    public Client update(@PathVariable Long id, @RequestBody ClientRequest request) {
+        return clientService.update(id, request);
     }
 
     @DeleteMapping("/{id}")
-    public ResponseEntity<Void> deleteClient(@PathVariable Long id) {
-        return clientService.getClientById(id)
-                .map(client -> {
-                    clientService.deleteClient(id);
-                    return ResponseEntity.ok().<Void>build();
-                })
-                .orElse(ResponseEntity.notFound().build());
+    public ResponseEntity<Void> delete(@PathVariable Long id) {
+        clientService.delete(id);
+        return ResponseEntity.noContent().build();
     }
 }
