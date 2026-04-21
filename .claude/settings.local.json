@@ -1,0 +1,8 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(python3 -c \"import bcrypt; hash = bcrypt.hashpw\\(b'achal@2001', bcrypt.gensalt\\(\\)\\); print\\(hash.decode\\(\\)\\)\")",
+      "Bash(python -c \"import bcrypt; hash = bcrypt.hashpw\\(b'achal@2001', bcrypt.gensalt\\(\\)\\); print\\(hash.decode\\(\\)\\)\")"
+    ]
+  }
+}

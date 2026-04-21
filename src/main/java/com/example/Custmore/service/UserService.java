@@ -6,6 +6,7 @@ import com.example.Custmore.entity.User;
 import com.example.Custmore.repository.RoleRepository;
 import com.example.Custmore.repository.UserRepository;
 import lombok.RequiredArgsConstructor;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -17,6 +18,7 @@ public class UserService {
 
     private final UserRepository userRepository;
     private final RoleRepository roleRepository;
+    private final PasswordEncoder passwordEncoder;
 
     public List<User> getAll() {
         return userRepository.findAll();
@@ -43,7 +45,7 @@ public class UserService {
         User user = User.builder()
                 .name(request.getName())
                 .email(request.getEmail())
-                .passwordHash(request.getPasswordHash())
+                .passwordHash(passwordEncoder.encode(request.getPasswordHash()))
                 .role(role)
                 .isActive(request.getIsActive() != null ? request.getIsActive() : true)
                 .build();
@@ -55,7 +57,7 @@ public class UserService {
         User user = getById(id);
         if (request.getName() != null) user.setName(request.getName());
         if (request.getEmail() != null) user.setEmail(request.getEmail());
-        if (request.getPasswordHash() != null) user.setPasswordHash(request.getPasswordHash());
+        if (request.getPasswordHash() != null) user.setPasswordHash(passwordEncoder.encode(request.getPasswordHash()));
         if (request.getIsActive() != null) user.setIsActive(request.getIsActive());
         if (request.getRoleId() != null) {
             Role role = roleRepository.findById(request.getRoleId())
