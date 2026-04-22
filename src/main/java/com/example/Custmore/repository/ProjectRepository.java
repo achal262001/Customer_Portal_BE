@@ -9,6 +9,7 @@ import java.util.List;
 @Repository
 public interface ProjectRepository extends JpaRepository<Project, Long> {
     List<Project> findByClientClientId(Long clientId);
+    java.util.Optional<Project> findByTitleIgnoreCase(String title);
     List<Project> findByLeadUserUserId(Long userId);
     List<Project> findByStatusStatusId(Long statusId);
 }

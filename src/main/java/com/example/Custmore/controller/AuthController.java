@@ -8,6 +8,8 @@ import com.example.Custmore.entity.User;
 import com.example.Custmore.repository.RoleRepository;
 import com.example.Custmore.repository.UserRepository;
 import com.example.Custmore.security.JwtUtil;
+import com.example.Custmore.security.TokenBlacklistService;
+import jakarta.servlet.http.HttpServletRequest;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -31,6 +33,7 @@ public class AuthController {
     private final RoleRepository roleRepository;
     private final PasswordEncoder passwordEncoder;
     private final JwtUtil jwtUtil;
+    private final TokenBlacklistService tokenBlacklistService;
 
     @PostMapping("/login")
     public ResponseEntity<?> login(@RequestBody LoginRequest request) {
@@ -58,6 +61,16 @@ public class AuthController {
                 .email(user.getEmail())
                 .role(user.getRole().getRoleName())
                 .build());
+    }
+
+    @PostMapping("/logout")
+    public ResponseEntity<String> logout(HttpServletRequest request) {
+        String authHeader = request.getHeader("Authorization");
+        if (authHeader != null && authHeader.startsWith("Bearer ")) {
+            String token = authHeader.substring(7);
+            tokenBlacklistService.blacklist(token, jwtUtil.extractExpiration(token));
+        }
+        return ResponseEntity.ok("Logged out successfully");
     }
 
     @PostMapping("/register")

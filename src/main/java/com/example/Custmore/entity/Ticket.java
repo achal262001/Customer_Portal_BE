@@ -72,6 +72,14 @@ public class Ticket {
     @JoinColumn(name = "created_by")
     private User createdBy;
 
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "delivery_spoc_id")
+    private User deliverySpoc;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "milestone_id")
+    private Milestone milestone;
+
     @Column(name = "date_of_creation", nullable = false)
     private LocalDateTime dateOfCreation;
 

@@ -9,4 +9,5 @@ import java.util.Optional;
 @Repository
 public interface SeverityRepository extends JpaRepository<Severity, Long> {
     Optional<Severity> findByLevelCode(String levelCode);
+    Optional<Severity> findByLabelIgnoreCase(String label);
 }
