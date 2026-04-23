@@ -10,7 +10,6 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDateTime;
 import java.util.List;
-import java.util.Optional;
 
 @Service
 @RequiredArgsConstructor
@@ -52,80 +51,82 @@ public class TicketService {
         return ticketRepository.findByProjectProjectIdAndStatusStatusId(projectId, statusId);
     }
 
-    // Resolve helpers — ID takes priority, name is the fallback
-    private Optional<Module> resolveModule(TicketRequest r) {
-        if (r.getModuleId() != null && r.getModuleId() > 0)
-            return moduleRepository.findById(r.getModuleId());
-        if (r.getModule() != null && !r.getModule().isBlank())
-            return moduleRepository.findByName(r.getModule());
-        return Optional.empty();
+    private Module resolveModule(TicketRequest r) {
+        if (r.getModuleId() == null || r.getModuleId() <= 0) return null;
+        return moduleRepository.findById(r.getModuleId())
+                .orElseThrow(() -> new RuntimeException("Module not found with id: " + r.getModuleId()));
     }
 
-    private Optional<Environment> resolveEnvironment(TicketRequest r) {
-        if (r.getEnvironmentId() != null && r.getEnvironmentId() > 0)
-            return environmentRepository.findById(r.getEnvironmentId());
-        if (r.getEnvironment() != null && !r.getEnvironment().isBlank())
-            return environmentRepository.findByName(r.getEnvironment());
-        return Optional.empty();
+    private Environment resolveEnvironment(TicketRequest r) {
+        if (r.getEnvironmentId() == null || r.getEnvironmentId() <= 0) return null;
+        return environmentRepository.findById(r.getEnvironmentId())
+                .orElseThrow(() -> new RuntimeException("Environment not found with id: " + r.getEnvironmentId()));
     }
 
-    private Optional<Category> resolveCategory(TicketRequest r) {
-        if (r.getCategoryId() != null && r.getCategoryId() > 0)
-            return categoryRepository.findById(r.getCategoryId());
-        if (r.getCategory() != null && !r.getCategory().isBlank())
-            return categoryRepository.findByName(r.getCategory());
-        return Optional.empty();
+    private Category resolveCategory(TicketRequest r) {
+
+        System.out.println("Incoming Category ID from request: " + r.getCategoryId());
+
+        if (r.getCategoryId() == null || r.getCategoryId() <= 0) {
+            System.out.println("Category ID is null or invalid");
+            return null;
+        }
+
+        System.out.println("Fetching Category from DB with ID: " + r.getCategoryId());
+
+        Category category = categoryRepository.findById(r.getCategoryId())
+                .orElse(null);
+
+        if (category == null) {
+            System.out.println("❌ Category NOT FOUND for ID: " + r.getCategoryId());
+            throw new RuntimeException("Category not found with id: " + r.getCategoryId());
+        }
+
+        System.out.println("✅ Category FOUND: " + category.getCategoryId() + " - " + category.getName());
+
+        return category;
     }
 
-    private Optional<Severity> resolveSeverity(TicketRequest r) {
-        if (r.getSeverityId() != null && r.getSeverityId() > 0)
-            return severityRepository.findById(r.getSeverityId());
-        if (r.getSeverity() != null && !r.getSeverity().isBlank())
-            return severityRepository.findByLabelIgnoreCase(r.getSeverity());
-        return Optional.empty();
+    private Severity resolveSeverity(TicketRequest r) {
+        if (r.getSeverityId() == null || r.getSeverityId() <= 0) return null;
+        return severityRepository.findById(r.getSeverityId())
+                .orElseThrow(() -> new RuntimeException("Severity not found with id: " + r.getSeverityId()));
     }
 
-    private Optional<Client> resolveClient(TicketRequest r) {
-        if (r.getClientId() != null && r.getClientId() > 0)
-            return clientRepository.findById(r.getClientId());
-        if (r.getClient() != null && !r.getClient().isBlank())
-            return clientRepository.findByNameIgnoreCase(r.getClient());
-        return Optional.empty();
+    private Client resolveClient(TicketRequest r) {
+        if (r.getClientId() == null || r.getClientId() <= 0) return null;
+        return clientRepository.findById(r.getClientId())
+                .orElseThrow(() -> new RuntimeException("Client not found with id: " + r.getClientId()));
     }
 
-    private Optional<TicketStatus> resolveStatus(TicketRequest r) {
-        if (r.getStatusId() != null && r.getStatusId() > 0)
-            return ticketStatusRepository.findById(r.getStatusId());
-        if (r.getStatus() != null && !r.getStatus().isBlank())
-            return ticketStatusRepository.findByName(r.getStatus());
-        return Optional.empty();
+    private TicketStatus resolveStatus(TicketRequest r) {
+        if (r.getStatusId() == null || r.getStatusId() <= 0) return null;
+        return ticketStatusRepository.findById(r.getStatusId())
+                .orElseThrow(() -> new RuntimeException("Status not found with id: " + r.getStatusId()));
     }
 
-    private Optional<Project> resolveProject(TicketRequest r) {
-        if (r.getProjectId() != null && r.getProjectId() > 0)
-            return projectRepository.findById(r.getProjectId());
-        if (r.getProject() != null && !r.getProject().isBlank())
-            return projectRepository.findByTitleIgnoreCase(r.getProject());
-        return Optional.empty();
+    private Project resolveProject(TicketRequest r) {
+        if (r.getProjectId() == null || r.getProjectId() <= 0) return null;
+        return projectRepository.findById(r.getProjectId())
+                .orElseThrow(() -> new RuntimeException("Project not found with id: " + r.getProjectId()));
     }
 
     @Transactional
     public Ticket create(TicketRequest request) {
-        TicketStatus openStatus = ticketStatusRepository.findById(1L)
-                .orElseThrow(() -> new RuntimeException("Default 'Open' status not found."));
+        TicketStatus openStatus = ticketStatusRepository.findByName("Open")
+                .orElseThrow(() -> new RuntimeException("Default 'Open' status not found in ticket_statuses table."));
 
         Ticket.TicketBuilder builder = Ticket.builder()
                 .title(request.getTitle())
                 .description(request.getDescription())
                 .status(openStatus)
-                .dateOfCreation(LocalDateTime.now());
-
-        resolveModule(request).ifPresent(builder::module);
-        resolveEnvironment(request).ifPresent(builder::environment);
-        resolveCategory(request).ifPresent(builder::category);
-        resolveSeverity(request).ifPresent(builder::severity);
-        resolveClient(request).ifPresent(builder::client);
-        resolveProject(request).ifPresent(builder::project);
+                .dateOfCreation(LocalDateTime.now())
+                .module(resolveModule(request))
+                .environment(resolveEnvironment(request))
+                .category(resolveCategory(request))
+                .severity(resolveSeverity(request))
+                .client(resolveClient(request))
+                .project(resolveProject(request));
 
         if (request.getCreatedById() != null && request.getCreatedById() > 0) {
             builder.createdBy(userRepository.findById(request.getCreatedById())
@@ -150,14 +151,27 @@ public class TicketService {
         if (request.getTitle() != null) ticket.setTitle(request.getTitle());
         if (request.getDescription() != null) ticket.setDescription(request.getDescription());
 
-        resolveModule(request).ifPresent(ticket::setModule);
-        resolveEnvironment(request).ifPresent(ticket::setEnvironment);
-        resolveCategory(request).ifPresent(ticket::setCategory);
-        resolveSeverity(request).ifPresent(ticket::setSeverity);
-        resolveClient(request).ifPresent(ticket::setClient);
-        resolveProject(request).ifPresent(ticket::setProject);
+        Module module = resolveModule(request);
+        if (module != null) ticket.setModule(module);
 
-        resolveStatus(request).ifPresent(ticket::setStatus);
+        Environment environment = resolveEnvironment(request);
+        if (environment != null) ticket.setEnvironment(environment);
+
+        Category category = resolveCategory(request);
+        if (category != null) ticket.setCategory(category);
+
+        Severity severity = resolveSeverity(request);
+        if (severity != null) ticket.setSeverity(severity);
+
+        Client client = resolveClient(request);
+        if (client != null) ticket.setClient(client);
+
+        Project project = resolveProject(request);
+        if (project != null) ticket.setProject(project);
+
+        TicketStatus status = resolveStatus(request);
+        if (status != null) ticket.setStatus(status);
+
         if (request.getCreatedById() != null && request.getCreatedById() > 0) {
             ticket.setCreatedBy(userRepository.findById(request.getCreatedById())
                     .orElseThrow(() -> new RuntimeException("User not found with id: " + request.getCreatedById())));

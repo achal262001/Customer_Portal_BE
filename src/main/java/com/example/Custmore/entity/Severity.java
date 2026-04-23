@@ -23,9 +23,6 @@ public class Severity {
     @Column(name = "severity_id")
     private Long severityId;
 
-    @Column(name = "level_code", nullable = false, unique = true, length = 10)
-    private String levelCode;
-
     @Column(name = "label", length = 50)
     private String label;
 

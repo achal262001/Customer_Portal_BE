@@ -28,7 +28,6 @@ public class SeverityService {
 
     public Severity update(Long id, Severity request) {
         Severity severity = getById(id);
-        severity.setLevelCode(request.getLevelCode());
         severity.setLabel(request.getLabel());
         return severityRepository.save(severity);
     }

@@ -1,11 +1,13 @@
 package com.example.Custmore.entity;
 
+import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import jakarta.persistence.*;
 import lombok.*;
 
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 
+@JsonIgnoreProperties({"hibernateLazyInitializer", "handler"})
 @Entity
 @Table(name = "milestones")
 @Getter
@@ -26,9 +28,6 @@ public class Milestone {
 
     @Column(name = "title", nullable = false, length = 200)
     private String title;
-
-    @Column(name = "description", columnDefinition = "TEXT")
-    private String description;
 
     @Column(name = "due_date")
     private LocalDate dueDate;

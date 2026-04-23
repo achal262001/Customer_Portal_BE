@@ -8,7 +8,6 @@ import java.time.LocalDateTime;
 public class MilestoneRequest {
     private Long projectId;
     private String title;
-    private String description;
     private LocalDate dueDate;
     private LocalDateTime completedAt;
 }

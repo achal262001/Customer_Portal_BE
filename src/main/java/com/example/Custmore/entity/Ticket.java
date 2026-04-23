@@ -83,10 +83,12 @@ public class Ticket {
     @Column(name = "date_of_creation", nullable = false)
     private LocalDateTime dateOfCreation;
 
+    @Builder.Default
     @JsonIgnore
     @OneToMany(mappedBy = "ticket", cascade = CascadeType.ALL, orphanRemoval = true, fetch = FetchType.LAZY)
     private Set<TicketAssignment> assignments = new HashSet<>();
 
+    @Builder.Default
     @JsonIgnore
     @OneToMany(mappedBy = "ticket", cascade = CascadeType.ALL, orphanRemoval = true, fetch = FetchType.LAZY)
     private Set<Escalation> escalations = new HashSet<>();

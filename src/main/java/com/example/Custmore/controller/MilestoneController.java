@@ -17,6 +17,11 @@ public class MilestoneController {
 
     private final MilestoneService milestoneService;
 
+    @GetMapping
+    public List<Milestone> getAll() {
+        return milestoneService.getAll();
+    }
+
     @GetMapping("/{id}")
     public Milestone getById(@PathVariable Long id) {
         return milestoneService.getById(id);

@@ -18,6 +18,10 @@ public class MilestoneService {
     private final MilestoneRepository milestoneRepository;
     private final ProjectRepository projectRepository;
 
+    public List<Milestone> getAll() {
+        return milestoneRepository.findAll();
+    }
+
     public List<Milestone> getByProject(Long projectId) {
         return milestoneRepository.findByProjectProjectId(projectId);
     }
@@ -39,7 +43,6 @@ public class MilestoneService {
         Milestone milestone = Milestone.builder()
                 .project(project)
                 .title(request.getTitle())
-                .description(request.getDescription())
                 .dueDate(request.getDueDate())
                 .completedAt(request.getCompletedAt())
                 .build();
@@ -50,7 +53,6 @@ public class MilestoneService {
     public Milestone update(Long id, MilestoneRequest request) {
         Milestone milestone = getById(id);
         if (request.getTitle() != null) milestone.setTitle(request.getTitle());
-        if (request.getDescription() != null) milestone.setDescription(request.getDescription());
         if (request.getDueDate() != null) milestone.setDueDate(request.getDueDate());
         if (request.getCompletedAt() != null) milestone.setCompletedAt(request.getCompletedAt());
         return milestoneRepository.save(milestone);

@@ -59,10 +59,9 @@ public class TicketController {
             return ResponseEntity.status(HttpStatus.CREATED).body(created);
 
         } catch (Exception e) {
-            // This will print the EXACT error in your terminal
             System.out.println("❌ Error creating ticket: " + e.getMessage());
             e.printStackTrace();
-            throw e; // re-throw so Spring still returns the error response
+            throw e;
         }
     }
     @PutMapping("/{id}")
