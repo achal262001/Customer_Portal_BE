@@ -1,6 +1,7 @@
 package com.example.Custmore.dto;
 
 import lombok.Data;
+import java.util.Map;
 
 @Data
 public class TicketRequest {
@@ -20,6 +21,9 @@ public class TicketRequest {
     private Long severityId;
     private String severity;
 
+    // AI flow sends "High" / "Medium" / "Low"; service maps to Severity label when severity is absent
+    private String priority;
+
     private Long clientId;
     private String client;
 
@@ -32,4 +36,7 @@ public class TicketRequest {
 
     private Long statusId;
     private String status;
+
+    // Accepted from AI flow; not persisted (no matching column in Ticket entity)
+    private Map<String, Object> metadata;
 }

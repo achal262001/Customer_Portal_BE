@@ -82,6 +82,16 @@ public class TicketService {
             return severityRepository.findById(r.getSeverityId());
         if (r.getSeverity() != null && !r.getSeverity().isBlank())
             return severityRepository.findByLabelIgnoreCase(r.getSeverity());
+        // AI flow sends priority ("High"/"Medium"/"Low") instead of severity label
+        if (r.getPriority() != null && !r.getPriority().isBlank()) {
+            String label = switch (r.getPriority().trim().toLowerCase()) {
+                case "high"   -> "Severity 1 (High)";
+                case "medium" -> "Severity 2 (Moderate)";
+                case "low"    -> "Severity 3 (Minor)";
+                default       -> r.getPriority();
+            };
+            return severityRepository.findByLabelIgnoreCase(label);
+        }
         return Optional.empty();
     }
 
